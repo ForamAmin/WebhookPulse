@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — WebhookPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/auth.css" />
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark">WP</span>
+        <div>
+          <h1>WebhookPulse</h1>
+          <p class="subtitle">Reliability console</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab is-active" data-auth-tab="login">Sign in</button>
+        <button type="button" class="tab" data-auth-tab="register">Create tenant</button>
+      </div>
+
+      <!-- On success, auth.js should redirect to ./dashboard.html -->
+      <form id="login-form" class="stack">
+        <label>Email<input type="email" name="email" required autocomplete="username" /></label>
+        <label>Password<input type="password" name="password" required autocomplete="current-password" /></label>
+        <button type="submit" class="btn primary">Sign in</button>
+      </form>
+
+      <form id="register-form" class="stack" hidden>
+        <label>Company<input type="text" name="company_name" required autocomplete="organization" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="username" /></label>
+        <label>Password<input type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+        <button type="submit" class="btn primary">Create account</button>
+      </form>
+
+      <p id="auth-error" class="error" hidden></p>
+
+      <p class="auth-foot muted">
+        Not sure what this does? <a href="./about.html">Read the overview</a>.
+      </p>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/auth.js"></script>
+<script src="./js/signin-page.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import httpx
 import os
 from dotenv import load_dotenv
+import certifi
 from pymongo import MongoClient
 import json
 from datetime import datetime, timezone
@@ -14,8 +15,7 @@ load_dotenv()
 MONGODB_URI = os.getenv("MONGODB_URI")
 
 #Connect to mongodb to store webhook events.:
-client = MongoClient(MONGODB_URI)
-
+client = MongoClient(MONGODB_URI, tlsCAFile=certifi.where())
 db = client["webhookpulse_baseline"]
 webhook_events = db["webhook_events"]
 

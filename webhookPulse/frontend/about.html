@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — WebhookPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/about.css" />
+</head>
+<body>
+  <div class="about-shell">
+    <header class="about-topbar">
+      <div class="brand">
+        <span class="brand-mark">WP</span>
+        <div>
+          <strong class="mono">WebhookPulse</strong>
+        </div>
+      </div>
+      <nav>
+        <a href="./signin.html">Console</a>
+        <a href="https://github.com/ForamAmin/WebhookPulse" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="about-hero">
+      <p class="eyebrow"><span class="pulse-dot"></span> Webhook reliability layer</p>
+      <h1>Webhooks fail quietly. This makes the failure visible.</h1>
+      <p class="lede">
+        WebhookPulse sits between a webhook provider and your backend. It verifies,
+        deduplicates, queues, delivers, retries, and — when everything else fails —
+        keeps the event around so you can replay it. Nothing about a failed delivery
+        should require reconstructing it from application logs.
+      </p>
+      <div class="about-cta">
+        <a href="./signin.html" class="btn primary">Open the console</a>
+        <a href="https://github.com/ForamAmin/WebhookPulse" class="btn" target="_blank" rel="noopener">View source</a>
+      </div>
+    </section>
+
+    <div class="about-body">
+
+      <section class="about-section">
+        <h2>Why this exists</h2>
+        <p>
+          A webhook is a promise: when something happens, the provider will call your
+          URL. In practice that promise breaks constantly — your server returns a 500
+          while deploying, a request times out, the provider retries and you get the
+          same event three times, or a payload's shape quietly changes and your
+          handler silently mishandles it.
+        </p>
+        <p>
+          Most teams solve this once per project, badly, under deadline pressure.
+          WebhookPulse is that solution built once, properly: a single pipeline for
+          receive, verify, deduplicate, queue, deliver, retry, observe, and recover.
+        </p>
+      </section>
+
+      <section class="about-section">
+        <h2>How a webhook moves through the system</h2>
+        <div class="flow-diagram">
+          <div class="flow-step">
+            <span class="flow-index">01</span>
+            <span class="flow-name">Verify</span>
+            <span class="flow-desc">Checks the provider's signature so only genuine requests are accepted.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">02</span>
+            <span class="flow-name">Deduplicate</span>
+            <span class="flow-desc">Matches the event ID or a hash of the payload against what's already stored, so retries from the provider don't become duplicate work for you.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">03</span>
+            <span class="flow-name">Persist</span>
+            <span class="flow-desc">Writes the event to MongoDB before anything else happens, so it's never lost even if delivery fails.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">04</span>
+            <span class="flow-name">Acknowledge</span>
+            <span class="flow-desc">Responds to the provider immediately. Your backend's speed no longer determines whether the provider considers the webhook handled.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">05</span>
+            <span class="flow-name">Queue</span>
+            <span class="flow-desc">Hands the event to Redis Streams, decoupling receiving it from delivering it.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">06</span>
+            <span class="flow-name">Deliver</span>
+            <span class="flow-desc">A worker sends the event to your backend, tracking response code, latency, and body.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">07</span>
+            <span class="flow-name">Retry</span>
+            <span class="flow-desc">On failure, retries with exponential backoff and jitter, up to a configured limit.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-index">08</span>
+            <span class="flow-name">Recover</span>
+            <span class="flow-desc">Events that exhaust their retries land in a dead letter queue — inspectable and replayable, never silently dropped.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <h2>Reading the console</h2>
+        <dl class="term-list">
+          <div>
+            <dt>Overview</dt>
+            <dd>Delivery volume and success rate across your tenant, at a glance.</dd>
+          </div>
+          <div>
+            <dt>Endpoints</dt>
+            <dd>The URLs you've registered to receive webhooks from a provider. Each gets its own signing secret and its own WebhookPulse ingestion URL to hand to that provider.</dd>
+          </div>
+          <div>
+            <dt>Events</dt>
+            <dd>Every webhook WebhookPulse has received, with its current status and full delivery history. Click into one to see each attempt — status code, response time, and error, if any.</dd>
+          </div>
+          <div>
+            <dt>Dead letter</dt>
+            <dd>Events that failed every retry. They're not gone — review the failure and replay the event once the root cause is fixed.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="about-section">
+        <h2>Status meanings</h2>
+        <div class="status-legend">
+          <div class="legend-row">
+            <span class="pill received">received</span>
+            <p>Verified and stored. Not yet picked up by a worker.</p>
+          </div>
+          <div class="legend-row">
+            <span class="pill queued">queued</span>
+            <p>Waiting in Redis Streams for a worker to deliver it.</p>
+          </div>
+          <div class="legend-row">
+            <span class="pill processing">processing</span>
+            <p>A worker is delivering it to your backend right now.</p>
+          </div>
+          <div class="legend-row">
+            <span class="pill retrying">retrying</span>
+            <p>The last attempt failed. Waiting on backoff before the next try.</p>
+          </div>
+          <div class="legend-row">
+            <span class="pill delivered">delivered</span>
+            <p>Your backend accepted it. Nothing further happens.</p>
+          </div>
+          <div class="legend-row">
+            <span class="pill dlq">dlq</span>
+            <p>Every retry failed. Sitting in the dead letter queue until replayed.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <h2>What's under the hood</h2>
+        <table class="stack-table">
+          <tr><th>API</th><td>FastAPI</td></tr>
+          <tr><th>Queue</th><td>Redis Streams</td></tr>
+          <tr><th>Database</th><td>MongoDB</td></tr>
+          <tr><th>Auth</th><td>JWT, Argon2 password hashing</td></tr>
+          <tr><th>HTTP client</th><td>HTTPX</td></tr>
+        </table>
+        <p class="muted-note">
+          Every record is scoped to the authenticated tenant — one WebhookPulse
+          deployment can safely serve multiple companies without their data crossing.
+        </p>
+      </section>
+
+      <section class="about-section">
+        <h2>Current limitations</h2>
+        <p>This is an MVP, not a commercial-platform clone. Worth knowing before you rely on it:</p>
+        <ul class="limitations-list">
+          <li>Single-node queue and worker — not load-tested for high volume.</li>
+          <li>Retry delay is in-process, not a scheduled retry system.</li>
+          <li>Redis consumer-group recovery isn't implemented yet, so a crashed worker can drop in-flight events.</li>
+          <li>Dead letter replay is manual — no Slack or PagerDuty alerting.</li>
+          <li>Schema-drift detection (flagging when a provider changes payload shape) is planned but not yet built.</li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — WebhookPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- app.js should guard this page: redirect to ./signin.html if there's no session -->
+  <div id="app-view" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand compact">
+        <span class="brand-mark">WP</span>
+        <div>
+          <strong>WebhookPulse</strong>
+          <span class="muted">Observability</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#/overview" data-nav="overview">Overview</a>
+        <a href="#/endpoints" data-nav="endpoints">Endpoints</a>
+        <a href="#/events" data-nav="events">Events</a>
+        <a href="#/dlq" data-nav="dlq">Dead letter</a>
+        <div class="nav-footer-link">
+          <a href="./about.html">About WebhookPulse</a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="session">
+          <span id="session-email" class="mono">—</span>
+          <span id="session-role" class="pill">admin</span>
+        </div>
+        <!-- On click, logout.js should clear the session and redirect to ./signin.html -->
+        <button type="button" id="logout-btn" class="btn ghost">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Overview</h2>
+          <p id="page-subtitle" class="muted">Tenant-scoped webhook delivery</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="toggle">
+            <span class="pulse-dot is-off" id="refresh-dot"></span>
+            <input type="checkbox" id="auto-refresh" />
+            Auto-refresh
+          </label>
+        <button type="button" id="refresh-btn" class="btn" aria-label="Refresh dashboard">Refresh</button>
+        </div>
+      </header>
+      <section id="page" class="page"></section>
+    </main>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

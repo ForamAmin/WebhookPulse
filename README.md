@@ -176,6 +176,25 @@ This is an MVP, not a commercial-platform clone:
 - Redis consumer-group recovery not yet implemented
 - Schema intelligence is structural, not semantic
 - DLQ replay is manual; no alerting integrations (Slack/PagerDuty)
+  
+## Troubleshooting
+
+### MongoDB Atlas: `SSL: TLSV1_ALERT_INTERNAL_ERROR` on connect
+
+**Symptom:** `pymongo.errors.ServerSelectionTimeoutError` with `[SSL: TLSV1_ALERT_INTERNAL_ERROR]` against all three Atlas shard hosts, even though the URI, IP whitelist, and cluster status are all correct.
+
+**Cause:** On some Windows + pymongo setups, the Python `ssl` module doesn't pick up a CA bundle that Atlas's TLS handshake will accept, even with an up-to-date `pymongo`/OpenSSL. The handshake fails before authentication is ever attempted, so it presents as a network error rather than a clean cert or auth failure — misleading, since IP access list, cluster pause state, and URI staleness are the more "obvious" suspects and were all ruled out here first.
+
+**Fix:** Explicitly pass the `certifi` CA bundle to `MongoClient`:
+
+```python
+import certifi
+from pymongo import MongoClient
+
+client = MongoClient(MONGO_URI, tlsCAFile=certifi.where())
+```
+
+Requires `certifi` installed (`pip install certifi`; usually already a transitive dependency).
 
 ## Future Work
 

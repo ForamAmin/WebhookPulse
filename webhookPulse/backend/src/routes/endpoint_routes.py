@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, HttpUrl
 
 from src.controllers.endpoint_controller import (
@@ -23,6 +23,7 @@ class CreateEndpointRequest(BaseModel):
 @router.post("")
 def create_endpoint_route(
     data: CreateEndpointRequest,
+    request: Request,
     current_user: dict = Depends(get_current_user),
 ):
     endpoint = create_endpoint(
@@ -37,7 +38,7 @@ def create_endpoint_route(
         "provider": endpoint["provider"],
         "destination_url": endpoint["destination_url"],
         "webhook_url": (
-            f"http://127.0.0.1:8000/"
+            f"{str(request.base_url).rstrip('/')}/"
             f"webhooks/{endpoint['endpoint_id']}"
         ),
         "status": endpoint["status"],
